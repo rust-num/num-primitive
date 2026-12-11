@@ -100,6 +100,12 @@ pub trait PrimitiveUnsigned:
     /// Calculates the quotient of `self` and rhs, rounding the result towards positive infinity.
     fn div_ceil(self, rhs: Self) -> Self;
 
+    /// Performs a left funnel shift.
+    fn funnel_shl(self, right: Self, n: u32) -> Self;
+
+    /// Performs a right funnel shift.
+    fn funnel_shr(self, right: Self, n: u32) -> Self;
+
     /// Returns `true` if `self` is an integer multiple of `rhs`, and false otherwise.
     fn is_multiple_of(self, rhs: Self) -> bool;
 
@@ -143,6 +149,22 @@ pub trait PrimitiveUnsigned:
     /// Wrapping (modular) subtraction with a signed integer. Computes
     /// `self - rhs`, wrapping around at the boundary of the type.
     fn wrapping_sub_signed(self, rhs: Self::Signed) -> Self;
+
+    /// Unchecked funnel shift left.
+    ///
+    /// # Safety
+    ///
+    /// This results in undefined behavior if `n` is greater than or equal to `Self::BITS`,
+    /// i.e. when [`funnel_shl`][Self::funnel_shl] would panic.
+    unsafe fn unchecked_funnel_shl(self, right: Self, n: u32) -> Self;
+
+    /// Unchecked funnel shift right.
+    ///
+    /// # Safety
+    ///
+    /// This results in undefined behavior if `n` is greater than or equal to `Self::BITS`,
+    /// i.e. when [`funnel_shr`][Self::funnel_shr] would panic.
+    unsafe fn unchecked_funnel_shr(self, right: Self, n: u32) -> Self;
 }
 
 /// Trait for references to primitive unsigned integer types ([`PrimitiveUnsigned`]).
@@ -243,6 +265,8 @@ macro_rules! impl_unsigned {
                 fn checked_signed_diff(self, rhs: Self) -> Option<Self::Signed>;
                 fn checked_sub_signed(self, rhs: Self::Signed) -> Option<Self>;
                 fn div_ceil(self, rhs: Self) -> Self;
+                fn funnel_shl(self, right: Self, n: u32) -> Self;
+                fn funnel_shr(self, right: Self, n: u32) -> Self;
                 fn is_multiple_of(self, rhs: Self) -> bool;
                 fn is_power_of_two(self) -> bool;
                 fn next_multiple_of(self, rhs: Self) -> Self;
@@ -255,6 +279,10 @@ macro_rules! impl_unsigned {
                 fn strict_sub_signed(self, rhs: Self::Signed) -> Self;
                 fn wrapping_add_signed(self, rhs: Self::Signed) -> Self;
                 fn wrapping_sub_signed(self, rhs: Self::Signed) -> Self;
+            }
+            forward! {
+                unsafe fn unchecked_funnel_shl(self, right: Self, n: u32) -> Self;
+                unsafe fn unchecked_funnel_shr(self, right: Self, n: u32) -> Self;
             }
         }
 
