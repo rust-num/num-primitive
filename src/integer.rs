@@ -807,6 +807,7 @@ pub trait NonZeroPrimitiveInteger:
 pub trait PrimitiveNumBuffer:
     'static
     + Sealed
+    + core::default::Default
     + core::fmt::Debug
     + core::marker::Send
     + core::marker::Sized
